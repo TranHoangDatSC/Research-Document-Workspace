@@ -13,7 +13,7 @@ from app.storage import redis_client
 
 log = logging.getLogger("uvicorn.error")
 WARN_INTERVAL_SECONDS = 60
-_last_warning = 0.0
+_last_warning = -WARN_INTERVAL_SECONDS
 
 
 def _warn(stage, exc):
