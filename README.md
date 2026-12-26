@@ -67,7 +67,7 @@ Endpoint: `/docs` (Swagger), `/health/live`, `/health/ready`. Chi tiết API: [d
 ## 4. Triển khai lên VPS (tên miền + HTTPS)
 
 Hướng dẫn từng bước (thuê VPS, Ubuntu, firewall, Caddy, domain, HTTPS, đo tài
-nguyên, test từ mạng ngoài, chốt đồ án): [docs/day-06-huong-dan-trien-khai-vps.docx](docs/day-06-huong-dan-trien-khai-vps.docx).
+nguyên, test từ mạng ngoài): [docs/deploy-guide-bkns.md](docs/deploy-guide-bkns.md).
 File cấu hình đã chuẩn bị sẵn, chỉ cần copy lên VPS: `Caddyfile`,
 `docker-compose.prod.yaml`, `.env.production.example`, `deploy/`.
 
@@ -94,13 +94,13 @@ app/
   rag.py             chọn đoạn văn bản liên quan (từ khóa, không embedding)
   llm.py             gọi Gemini/OpenAI qua urllib (hàm thuần I/O, không SDK)
   auth.py            băm mật khẩu + ký/xác minh cookie session (hàm thuần)
-  storage.py         tạo kết nối PostgreSQL/MongoDB/MinIO
+  ratelimit.py       rate limiter (Redis sliding-window + fallback in-memory)
+  storage.py         tạo kết nối PostgreSQL/MongoDB/MinIO/Redis
   bootstrap.py       tạo + kiểm tra bảng/index/bucket, seed admin đầu tiên
+  ui/                giao diện web (Jinja2 templates + routes)
 tests/unit/          unit test theo nghiệp vụ, không cần Docker (python -m pytest)
-tests/integration/   test tích hợp theo ngày (ngày 1–6), chạy với stack thật
-samples/             file mẫu dùng khi test
-docs/                api.md, architecture.md, testing.md, hướng dẫn triển khai VPS
-docs/evidence/       bằng chứng test đã lưu (lịch sử, không sửa)
+tests/integration/   test tích hợp theo ngày (ngày 1–5, Redis), chạy với stack thật
+docs/                api.md, architecture.md, testing.md, infrastructure.md, security.md, deploy-guide-bkns.md
 artifacts/            output test mới nhất (Git ignore)
 deploy/               script chạy trên VPS: firewall, đo tài nguyên, test từ mạng ngoài
 Caddyfile              cấu hình reverse proxy + HTTPS tự động (dùng ở VPS)

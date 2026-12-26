@@ -62,7 +62,7 @@ Upload multipart: `file` (bắt buộc), `tags`, `authors` (phân cách bằng d
 Ví dụ:
 
 ```powershell
-curl.exe -F "file=@samples/day2-sample.txt" -F "tags=cloud,database" `
+curl.exe -F "file=@path/to/sample.txt" -F "tags=cloud,database" `
   http://127.0.0.1:8001/projects/<project_id>/documents
 ```
 

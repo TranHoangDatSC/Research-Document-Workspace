@@ -56,7 +56,7 @@ Internet ──HTTPS──> Caddy (80/443, container)
 Caddy là service duy nhất thêm vào, qua overlay `docker-compose.prod.yaml`
 (không sửa `docker-compose.yaml`). Caddy tự xin và gia hạn chứng chỉ Let's
 Encrypt cho domain trong biến `DOMAIN`; không cần cấu hình TLS thủ công. Chi
-tiết từng bước: [day-06-huong-dan-trien-khai-vps.docx](day-06-huong-dan-trien-khai-vps.docx).
+tiết từng bước: [deploy-guide-bkns.md](deploy-guide-bkns.md).
 
 ## Giới hạn đã biết
 

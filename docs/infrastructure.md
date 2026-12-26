@@ -126,7 +126,7 @@ EXPOSE 8000
 CMD ["sh", "-c", "python -m app.bootstrap && exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000"]
 ```
 
-- `.dockerignore` loại `.env`, `tests/`, `docs/`, `samples/`, `artifacts/` khỏi
+- `.dockerignore` loại `.env`, `tests/`, `docs/`, `artifacts/` khỏi
   build context: image không chứa bí mật hay dữ liệu test.
 - `exec` để uvicorn thành PID 1, nhận SIGTERM khi `docker stop`.
 - Compose chạy 2 worker uvicorn (`WEB_CONCURRENCY`). Được vì rate limit, kiểm
@@ -260,7 +260,7 @@ lại; các kho dữ liệu giữ nguyên).
 
 ## 10. Sao lưu và khôi phục
 
-Đã kiểm chứng ở Ngày 4 (bằng chứng: `docs/evidence/day-04/`).
+Đã kiểm chứng quy trình sao lưu và khôi phục qua bộ test tích hợp (`tests/integration/day4_*.py`).
 
 | Kho | Công cụ sao lưu | Khôi phục |
 | --- | --- | --- |
