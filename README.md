@@ -82,29 +82,30 @@ File cấu hình đã chuẩn bị sẵn, chỉ cần copy lên VPS: `Caddyfile`
 | `Missing POSTGRES_DB` khi chạy compose | Chưa có `.env` hoặc thiếu biến → so với `.env.example` |
 
 ## 6. Cấu trúc thư mục
-
+```text
+.
+├── app/
+│   ├── main.py                # Khởi tạo FastAPI, gắn router, middleware đăng nhập
+│   ├── api/                   # Route HTTP: health, projects, documents, rag
+│   ├── schemas/               # Pydantic model cho request/response
+│   ├── services/              # Điều phối upload/download/trích xuất/hỏi đáp
+│   ├── repositories/          # Truy vấn SQL PostgreSQL và MongoDB
+│   ├── ui/                    # Giao diện web (Jinja2 templates + routes)
+│   ├── extractors.py          # Trích xuất văn bản .txt/.pdf/.docx (hàm thuần)
+│   ├── rag.py                 # Chọn đoạn văn bản theo từ khóa (không embedding)
+│   ├── llm.py                 # Gọi Gemini/OpenAI qua urllib (không SDK)
+│   ├── auth.py                # Băm mật khẩu, ký/xác minh cookie session
+│   ├── ratelimit.py           # Rate limiter (Redis + fallback in-memory)
+│   ├── storage.py             # Kết nối PostgreSQL, MongoDB, MinIO, Redis
+│   └── bootstrap.py           # Tạo/kiểm tra bảng, index, bucket, seed admin
+├── tests/
+│   ├── unit/                  # Unit test theo nghiệp vụ (không cần Docker)
+│   └── integration/           # Test tích hợp theo ngày (chạy với stack thật)
+├── docs/                      # Tài liệu: api, architecture, testing, security...
+├── artifacts/                 # Output test mới nhất (đã .gitignore)
+├── deploy/                    # Script VPS: firewall, đo tài nguyên, test mạng ngoài
+├── Caddyfile                  # Reverse proxy + HTTPS tự động (dùng trên VPS)
+└── docker-compose.prod.yaml   # Overlay thêm Caddy, dùng chung docker-compose.yaml
 ```
-app/
-  main.py            tạo FastAPI, gắn router, middleware đăng nhập
-  api/               route HTTP: health, projects, documents, rag
-  schemas/           Pydantic model request/response
-  services/          điều phối upload/download/trích xuất/hỏi đáp giữa storage
-  repositories/      SQL PostgreSQL + truy vấn MongoDB
-  extractors.py      trích xuất văn bản .txt/.pdf/.docx (hàm thuần, không I/O)
-  rag.py             chọn đoạn văn bản liên quan (từ khóa, không embedding)
-  llm.py             gọi Gemini/OpenAI qua urllib (hàm thuần I/O, không SDK)
-  auth.py            băm mật khẩu + ký/xác minh cookie session (hàm thuần)
-  ratelimit.py       rate limiter (Redis sliding-window + fallback in-memory)
-  storage.py         tạo kết nối PostgreSQL/MongoDB/MinIO/Redis
-  bootstrap.py       tạo + kiểm tra bảng/index/bucket, seed admin đầu tiên
-  ui/                giao diện web (Jinja2 templates + routes)
-tests/unit/          unit test theo nghiệp vụ, không cần Docker (python -m pytest)
-tests/integration/   test tích hợp theo ngày (ngày 1–5, Redis), chạy với stack thật
-docs/                api.md, architecture.md, testing.md, infrastructure.md, security.md, deploy-guide-bkns.md
-artifacts/            output test mới nhất (Git ignore)
-deploy/               script chạy trên VPS: firewall, đo tài nguyên, test từ mạng ngoài
-Caddyfile              cấu hình reverse proxy + HTTPS tự động (dùng ở VPS)
-docker-compose.prod.yaml   overlay thêm Caddy, dùng cùng docker-compose.yaml
-```
 
-Tài liệu thêm: [Kiến trúc](docs/architecture.md) · [API](docs/api.md) · [Kiểm thử](docs/testing.md)
+**Tài liệu liên quan:** [Kiến trúc](docs/architecture.md) · [API](docs/api.md) · [Kiểm thử](docs/testing.md)
