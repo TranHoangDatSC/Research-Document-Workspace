@@ -6,12 +6,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY requirements.txt .
-
 RUN pip install --no-cache-dir -r requirements.txt \
     && groupadd --gid 10001 appgroup \
     && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin appuser
 
-
+# Transfer ownership to a non-root user
 COPY --chown=10001:10001 app ./app
 RUN chown 10001:10001 /app
 
