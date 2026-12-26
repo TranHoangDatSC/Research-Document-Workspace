@@ -102,6 +102,7 @@ class SessionCacheTests(unittest.TestCase):
 
     def test_redis_down_falls_back_to_database(self):
         self.use(BrokenRedis())
+        cache._last_warning = -cache.WARN_INTERVAL_SECONDS
         with self.assertLogs("uvicorn.error", "WARNING") as logs:
             user = auth_service.session_user(self.session())
             auth_service.session_user(self.session())
