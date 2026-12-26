@@ -11,6 +11,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && groupadd --gid 10001 appgroup \
     && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin appuser
 
+
 COPY --chown=10001:10001 app ./app
 RUN chown 10001:10001 /app
 
