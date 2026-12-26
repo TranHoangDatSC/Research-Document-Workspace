@@ -1,6 +1,6 @@
 # Research Document Workspace
 
-Ứng dụngggggggggg FastAPI quản lý project và tài liệu nghiên cứu (đồ án Cloud).
+Ứng dụng FastAPI quản lý project và tài liệu nghiên cứu (đồ án Cloud).
 
 | Thành phần | Vai trò |
 | --- | --- |
