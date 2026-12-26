@@ -71,7 +71,41 @@ nguyên, test từ mạng ngoài): [docs/deploy-guide-bkns.md](docs/deploy-guide
 File cấu hình đã chuẩn bị sẵn, chỉ cần copy lên VPS: `Caddyfile`,
 `docker-compose.prod.yaml`, `.env.production.example`, `deploy/`.
 
-## 5. Sự cố thường gặp
+## 5. Cài đặt Jenkins
+
+### 5.1. Build image (có sẵn Python 3 + Docker CLI)
+
+```powershell
+docker build -f Dockerfile.jenkins -t jenkins-lab:local .
+```
+
+### 5.2. Chạy container
+
+```powershell
+docker run -d `
+  --name jenkins-lab `
+  --restart unless-stopped `
+  -p 8080:8080 -p 50000:50000 `
+  -v jenkins_home:/var/jenkins_home `
+  -v /var/run/docker.sock:/var/run/docker.sock `
+  jenkins-lab:local
+```
+
+### 5.3. Khởi tạo tài khoản đầu tiên
+
+```powershell
+docker exec jenkins-lab cat /var/jenkins_home/secrets/initialAdminPassword
+```
+
+### 5.4. Kiểm tra phiên bản trong Jenkins
+
+```powershell
+docker exec jenkins-lab python3 --version
+docker exec jenkins-lab docker --version
+docker exec jenkins-lab docker ps
+```
+
+## 6. Sự cố thường gặp
 
 | Triệu chứng | Cách xử lý |
 | --- | --- |
@@ -81,7 +115,7 @@ File cấu hình đã chuẩn bị sẵn, chỉ cần copy lên VPS: `Caddyfile`
 | Web thoát ngay, log `initialization failed` | Sai mật khẩu so với volume cũ → khôi phục đúng giá trị `.env` cũ |
 | `Missing POSTGRES_DB` khi chạy compose | Chưa có `.env` hoặc thiếu biến → so với `.env.example` |
 
-## 6. Cấu trúc thư mục
+## 7. Cấu trúc thư mục
 ```text
 .
 ├── app/
