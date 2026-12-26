@@ -1,5 +1,7 @@
 from uuid import UUID
+
 from fastapi import APIRouter, Query
+
 from app.schemas.projects import ProjectCreate, ProjectRead
 from app.services import projects as service
 

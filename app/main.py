@@ -4,27 +4,30 @@ Starlette runs the middleware registered last as the outermost, so a request
 passes security_headers -> require_login -> same_origin_forms -> route.
 """
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
-import os
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
+
 from app import access, auth, settings
+from app.api.documents import router as documents_router
+from app.api.health import router as health_router
+from app.api.projects import router as projects_router
+from app.api.rag import router as rag_router
 from app.branding import APP_NAME
 from app.services import auth as auth_service
-from app.api.projects import router as projects_router
-from app.api.health import router as health_router
-from app.api.documents import router as documents_router
-from app.api.rag import router as rag_router
-from app.ui.routes import router as ui_router, error_page, is_https
 from app.ui.admin import router as admin_router
+from app.ui.routes import error_page, is_https
+from app.ui.routes import router as ui_router
+
 
 @asynccontextmanager
 async def lifespan(app):

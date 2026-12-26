@@ -9,9 +9,8 @@ from pathlib import Path
 from unittest.mock import patch
 from uuid import UUID, uuid4
 
-from support import FakeBackend
-
 from fastapi import HTTPException
+from support import FakeBackend
 
 from app import access, domains, llm
 from app.services import rag as rag_service

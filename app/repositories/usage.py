@@ -3,7 +3,7 @@ failed ones included, since repeated 429/503 is the "quota exhausted" signal.
 Totals are computed in Python by services/usage_stats.py.
 """
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.storage import mongo_client
 
@@ -13,7 +13,7 @@ COLLECTION = "llm_usage"
 def record(source, provider, model, ok, latency_ms, usage=None, error=None):
     """`source`: "ask" | "graph" | "media_ai", the feature that made the call."""
     doc = {
-        "created_at": datetime.now(timezone.utc),
+        "created_at": datetime.now(UTC),
         "source": source,
         "provider": provider,
         "model": model,

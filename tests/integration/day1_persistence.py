@@ -2,7 +2,7 @@ import io
 import os
 import sys
 
-from app.storage import postgres_connection, mongo_client, minio_client
+from app.storage import minio_client, mongo_client, postgres_connection
 
 mode = sys.argv[1]
 if mode not in {"seed", "verify"}:

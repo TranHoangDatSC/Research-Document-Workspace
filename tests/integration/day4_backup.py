@@ -6,17 +6,15 @@ Restore verification is a separate checkpoint.
 """
 
 import hashlib
-import io
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tarfile
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from pathlib import Path
 from uuid import uuid4
-
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE_URL = "http://127.0.0.1:8001"
@@ -215,7 +213,7 @@ def main():
     if not web_id or "\n" in web_id:
         raise RuntimeError("Expected exactly one running web container")
 
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     folder = ROOT / "artifacts" / "backups" / (
         stamp + "-" + uuid4().hex[:8]
     )
@@ -223,7 +221,7 @@ def main():
 
     helper_name = "rdw-backup-" + uuid4().hex
     report = {
-        "started_at": datetime.now(timezone.utc).isoformat(),
+        "started_at": datetime.now(UTC).isoformat(),
         "scope": config,
         "status": "INCOMPLETE",
         "restore_verified": False,
@@ -335,7 +333,7 @@ def main():
             recovery_error = f"{type(exc).__name__}: {exc}"
             report["web_recovered"] = False
 
-        report["finished_at"] = datetime.now(timezone.utc).isoformat()
+        report["finished_at"] = datetime.now(UTC).isoformat()
         report["backup_error"] = backup_error
         report["recovery_error"] = recovery_error
         if backup_error is None and recovery_error is None:

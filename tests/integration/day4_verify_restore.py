@@ -2,10 +2,9 @@
 
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from day4_restore_postgres import ROOT, PROJECT, COMPOSE, run
-
+from day4_restore_postgres import COMPOSE, PROJECT, ROOT, run
 
 REMOTE = r'''
 import hashlib
@@ -128,13 +127,13 @@ except Exception as exc:
 
 def main():
     evidence = {
-        "started_at": datetime.now(timezone.utc).isoformat(),
+        "started_at": datetime.now(UTC).isoformat(),
         "project": PROJECT,
         "status": "INCOMPLETE",
     }
     output = ROOT / "artifacts/day-04"
     output.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
     path = output / f"verify-restore-{stamp}.json"
 
     try:
@@ -184,7 +183,7 @@ def main():
         return 1
 
     finally:
-        evidence["finished_at"] = datetime.now(timezone.utc).isoformat()
+        evidence["finished_at"] = datetime.now(UTC).isoformat()
         path.write_text(
             json.dumps(evidence, indent=2, ensure_ascii=False),
             encoding="utf-8",

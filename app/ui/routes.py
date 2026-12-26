@@ -8,16 +8,20 @@ from typing import Annotated
 from urllib.parse import quote, urlencode
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Request, Form, File, UploadFile, Query, HTTPException
-from fastapi.templating import Jinja2Templates
+from fastapi import APIRouter, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import RedirectResponse
+from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 from pydantic import ValidationError
-from app import auth as core_auth, branding, file_types, llm, mailer, ratelimit
+
+from app import auth as core_auth
+from app import branding, file_types, llm, mailer, ratelimit
 from app.api.health import health_ready
 from app.schemas.projects import ProjectCreate
-from app.services import auth as auth_service, projects, documents, rag as rag_service
-from app.ui.icons import icon, filesize, fmt_datetime, pretty_json
+from app.services import auth as auth_service
+from app.services import documents, projects
+from app.services import rag as rag_service
+from app.ui.icons import filesize, fmt_datetime, icon, pretty_json
 
 router = APIRouter(include_in_schema=False)
 templates = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))

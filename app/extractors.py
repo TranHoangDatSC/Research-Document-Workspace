@@ -10,7 +10,6 @@ from openpyxl import load_workbook
 from pptx import Presentation
 from pypdf import PdfReader
 
-
 MAX_EXTRACTED_CHARACTERS = 200_000
 # Extraction reads the whole file into memory (the parsers need it), so this
 # stays well under the web container's 512 MB even though uploads may be

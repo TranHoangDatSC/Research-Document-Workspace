@@ -1,7 +1,7 @@
 """Media AI analysis through the background queue (app/jobs.py + worker):
 queued at once, run by the worker, failures recorded, inline without a queue."""
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
 from app import jobs
@@ -81,7 +81,7 @@ class QueuedAnalysisTests(MediaAITestCase):
 
     def test_stale_job_no_longer_blocks_a_retry(self):
         self.analyse(self.image["id"])
-        old = datetime.now(timezone.utc) - timedelta(seconds=jobs.JOB_TIMEOUT_SECONDS + 600)
+        old = datetime.now(UTC) - timedelta(seconds=jobs.JOB_TIMEOUT_SECONDS + 600)
         self.details()["ai_job"]["queued_at"] = old.isoformat()  # worker died mid-job
         self.assertFalse(self.client.get(f"/documents/{self.image['id']}").json()["ai_job_pending"])
         self.assertEqual(self.analyse(self.image["id"]).status_code, 200)

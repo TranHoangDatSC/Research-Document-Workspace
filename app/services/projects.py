@@ -1,7 +1,9 @@
 """Project use cases, shared by the JSON API and the HTML UI."""
 import logging
+
 import psycopg
 from fastapi import HTTPException
+
 from app import access
 from app.repositories import chats as chats_repository
 from app.repositories import documents as documents_repository

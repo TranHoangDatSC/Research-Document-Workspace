@@ -3,10 +3,12 @@ from typing import Annotated
 from urllib.parse import quote
 from uuid import UUID
 
-from fastapi import APIRouter, Request, Form, HTTPException, Query
+from fastapi import APIRouter, Form, HTTPException, Query, Request
 from fastapi.responses import RedirectResponse
 
-from app import auth as core_auth, domains, settings as app_settings
+from app import auth as core_auth
+from app import domains
+from app import settings as app_settings
 from app.services import auth as service
 from app.services import usage_stats
 from app.ui.routes import email_link_base, is_https, pager_context, render

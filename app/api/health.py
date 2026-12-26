@@ -3,7 +3,7 @@ import logging
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
-from app.bootstrap import check_postgres, check_mongodb, check_minio, check_redis
+from app.bootstrap import check_minio, check_mongodb, check_postgres, check_redis
 
 router = APIRouter()
 logger = logging.getLogger("uvicorn.error")

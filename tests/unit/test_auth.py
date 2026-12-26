@@ -34,7 +34,10 @@ class SessionTokenTests(unittest.TestCase):
         self.assertEqual(auth.verify_session_token(token), {"user_id": str(user_id), "username": "alice", "role": "admin", "session_version": 3})
 
     def test_cookies_from_before_session_versions_are_rejected(self):
-        import hashlib, hmac, os, time
+        import hashlib
+        import hmac
+        import os
+        import time
         payload = f"{uuid4()}:alice:admin:{int(time.time()) + 3600}"
         signature = hmac.new(os.environ["SESSION_SECRET"].encode(), payload.encode(), hashlib.sha256).hexdigest()
         self.assertIsNone(auth.verify_session_token(f"{payload}:{signature}"))
