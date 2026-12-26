@@ -4,7 +4,7 @@ functions over a list of dicts, easy to unit test.
 """
 import logging
 from collections import OrderedDict
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.repositories import usage as repository
 
@@ -79,7 +79,7 @@ def totals(rows):
 def report(range_name):
     """Data for one range tab. An unreadable log gives an all-zero report."""
     config = RANGES.get(range_name, RANGES[DEFAULT_RANGE])
-    since = datetime.now(timezone.utc) - timedelta(days=config["days"])
+    since = datetime.now(UTC) - timedelta(days=config["days"])
     try:
         rows = repository.list_since(since)
     except Exception as exc:

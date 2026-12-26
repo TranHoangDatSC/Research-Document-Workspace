@@ -4,7 +4,7 @@ of the repository layer specifically so this is testable over plain lists,
 no real or faked Mongo aggregation pipeline needed.
 """
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import patch
 
 from app.services import usage_stats
@@ -20,25 +20,25 @@ def _row(when, ok=True, model="gemini-flash-latest", source="ask", input_tokens=
 
 class BucketKeyTests(unittest.TestCase):
     def test_hour_bucket_label(self):
-        self.assertEqual(usage_stats.bucket_key("hour", datetime(2026, 3, 5, 14, 30, tzinfo=timezone.utc)), "05/03 14h")
+        self.assertEqual(usage_stats.bucket_key("hour", datetime(2026, 3, 5, 14, 30, tzinfo=UTC)), "05/03 14h")
 
     def test_day_bucket_label(self):
-        self.assertEqual(usage_stats.bucket_key("day", datetime(2026, 3, 5, 14, 30, tzinfo=timezone.utc)), "05/03")
+        self.assertEqual(usage_stats.bucket_key("day", datetime(2026, 3, 5, 14, 30, tzinfo=UTC)), "05/03")
 
     def test_month_bucket_label(self):
-        self.assertEqual(usage_stats.bucket_key("month", datetime(2026, 3, 5, tzinfo=timezone.utc)), "03/2026")
+        self.assertEqual(usage_stats.bucket_key("month", datetime(2026, 3, 5, tzinfo=UTC)), "03/2026")
 
     def test_unknown_bucket_raises(self):
         with self.assertRaises(ValueError):
-            usage_stats.bucket_key("century", datetime.now(timezone.utc))
+            usage_stats.bucket_key("century", datetime.now(UTC))
 
 
 class GroupByBucketTests(unittest.TestCase):
     def test_groups_and_sums_tokens_per_bucket_in_order(self):
         rows = [
-            _row(datetime(2026, 3, 2, tzinfo=timezone.utc), input_tokens=20, output_tokens=2),
-            _row(datetime(2026, 3, 1, tzinfo=timezone.utc), input_tokens=100, output_tokens=10),
-            _row(datetime(2026, 3, 1, tzinfo=timezone.utc), input_tokens=50, output_tokens=5),
+            _row(datetime(2026, 3, 2, tzinfo=UTC), input_tokens=20, output_tokens=2),
+            _row(datetime(2026, 3, 1, tzinfo=UTC), input_tokens=100, output_tokens=10),
+            _row(datetime(2026, 3, 1, tzinfo=UTC), input_tokens=50, output_tokens=5),
         ]
         buckets = usage_stats.group_by_bucket(rows, "day")
         self.assertEqual([label for label, _ in buckets], ["02/03", "01/03"])  # insertion order, not sorted
@@ -46,7 +46,7 @@ class GroupByBucketTests(unittest.TestCase):
         self.assertEqual(day1, {"calls": 2, "ok": 2, "input_tokens": 150, "output_tokens": 15, "thinking_tokens": 0})
 
     def test_failed_calls_are_counted_but_not_ok(self):
-        buckets = usage_stats.group_by_bucket([_row(datetime(2026, 3, 1, tzinfo=timezone.utc), ok=False)], "day")
+        buckets = usage_stats.group_by_bucket([_row(datetime(2026, 3, 1, tzinfo=UTC), ok=False)], "day")
         self.assertEqual(buckets[0][1]["calls"], 1)
         self.assertEqual(buckets[0][1]["ok"], 0)
 
@@ -57,9 +57,9 @@ class GroupByBucketTests(unittest.TestCase):
 class TotalsTests(unittest.TestCase):
     def test_grand_totals_and_failed_count(self):
         rows = [
-            _row(datetime(2026, 3, 1, tzinfo=timezone.utc), ok=True, model="model-a", source="ask"),
-            _row(datetime(2026, 3, 1, tzinfo=timezone.utc), ok=False, model="model-a", source="ask"),
-            _row(datetime(2026, 3, 1, tzinfo=timezone.utc), ok=True, model="model-b", source="graph"),
+            _row(datetime(2026, 3, 1, tzinfo=UTC), ok=True, model="model-a", source="ask"),
+            _row(datetime(2026, 3, 1, tzinfo=UTC), ok=False, model="model-a", source="ask"),
+            _row(datetime(2026, 3, 1, tzinfo=UTC), ok=True, model="model-b", source="graph"),
         ]
         result = usage_stats.totals(rows)
         self.assertEqual((result["calls"], result["ok"], result["failed"]), (3, 2, 1))
@@ -67,12 +67,12 @@ class TotalsTests(unittest.TestCase):
         self.assertEqual(dict(result["by_source"])["graph"], {"calls": 1, "ok": 1})
 
     def test_by_model_sorted_by_call_count_descending(self):
-        rows = [_row(datetime.now(timezone.utc), model="rare")] + [_row(datetime.now(timezone.utc), model="common")] * 3
+        rows = [_row(datetime.now(UTC), model="rare")] + [_row(datetime.now(UTC), model="common")] * 3
         result = usage_stats.totals(rows)
         self.assertEqual(result["by_model"][0][0], "common")
 
     def test_avg_latency_ignores_missing_values(self):
-        rows = [_row(datetime(2026, 3, 1, tzinfo=timezone.utc), latency_ms=None)]
+        rows = [_row(datetime(2026, 3, 1, tzinfo=UTC), latency_ms=None)]
         self.assertIsNone(usage_stats.totals(rows)["avg_latency_ms"])
 
     def test_empty_rows_is_all_zero(self):

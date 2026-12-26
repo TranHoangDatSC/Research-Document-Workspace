@@ -3,7 +3,7 @@ several threads, told apart by `chat_id`. Append-only records with a nested
 `sources` list, which is why they live in MongoDB.
 """
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.storage import mongo_client
 
@@ -21,7 +21,7 @@ def add_messages(messages):
     """messages: [{project_id, user_id, chat_id, role, content, sources?, model?}],
     stored with one shared timestamp plus a sequence so a question always
     sorts before its answer."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     records = [
         {
             **m, "project_id": str(m["project_id"]), "user_id": str(m["user_id"]),

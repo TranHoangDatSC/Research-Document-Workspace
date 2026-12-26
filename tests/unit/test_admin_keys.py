@@ -15,6 +15,7 @@ class AdminKeysTestCase(unittest.TestCase):
         self.backend = FakeBackend().install(self)
         self.admin_user = self.backend.seed_user("root", role="admin", email="root@example.com", email_verified=True)
         from fastapi.testclient import TestClient
+
         from app.main import app
         self.admin = TestClient(app)
         self.addCleanup(self.admin.close)
@@ -54,6 +55,7 @@ class LockedStateTests(AdminKeysTestCase):
     def test_requires_a_verified_email_on_the_account(self):
         unverified = self.backend.seed_user("noemail", role="admin", email=None, email_verified=False)
         from fastapi.testclient import TestClient
+
         from app.main import app
         client = TestClient(app)
         self.addCleanup(client.close)
@@ -89,6 +91,7 @@ class UnlockFlowTests(AdminKeysTestCase):
         unlock_cookie = self.admin.cookies.get("rdw_key_access")
         other = self.backend.seed_user("other-admin", role="admin", email="other@example.com", email_verified=True)
         from fastapi.testclient import TestClient
+
         from app.main import app
         client = TestClient(app)
         self.addCleanup(client.close)

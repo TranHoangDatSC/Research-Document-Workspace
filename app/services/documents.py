@@ -8,7 +8,7 @@ import io
 import json
 import logging
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import PurePosixPath
 from urllib.parse import quote
 from uuid import UUID, uuid4
@@ -20,7 +20,8 @@ from fastapi.responses import StreamingResponse
 from app import access, extractors, file_types, jobs, media_ai
 from app import graph as entity_graph
 from app.bootstrap import bucket_name
-from app.extractors import MAX_INPUT_BYTES as EXTRACT_MAX_BYTES, ExtractionError, extract_text
+from app.extractors import MAX_INPUT_BYTES as EXTRACT_MAX_BYTES
+from app.extractors import ExtractionError, extract_text
 from app.repositories import documents as repository
 from app.storage import minio_client
 
@@ -448,7 +449,7 @@ def _ai_job_pending(job):
         queued_at = datetime.fromisoformat(job["queued_at"])
     except (KeyError, TypeError, ValueError):
         return False
-    return datetime.now(timezone.utc) - queued_at < timedelta(seconds=jobs.JOB_TIMEOUT_SECONDS + 300)
+    return datetime.now(UTC) - queued_at < timedelta(seconds=jobs.JOB_TIMEOUT_SECONDS + 300)
 
 
 def _set_ai_job(document_id, job, stage):
@@ -467,7 +468,7 @@ def _queue_ai_analysis(row):
     if _ai_job_pending(details.get("ai_job")):
         raise HTTPException(409, "Tệp đang được phân tích bằng AI trong nền; đợi xong rồi thử lại.")
     job_id = uuid4().hex
-    queued_at = datetime.now(timezone.utc).isoformat()
+    queued_at = datetime.now(UTC).isoformat()
     # State first: the worker may pick the job up before enqueue() returns.
     _set_ai_job(row["id"], {"status": "queued", "job_id": job_id, "queued_at": queued_at}, "ai-job-queue")
     if jobs.enqueue("app.services.documents.run_ai_analysis", str(row["id"]), access.user_id(), job_id, job_id=job_id):
@@ -537,7 +538,7 @@ def extract_document(document_id, in_background=True):
         "character_count": result.character_count,
         "word_count": result.word_count,
         "truncated": result.truncated,
-        "extracted_at": datetime.now(timezone.utc).isoformat(),
+        "extracted_at": datetime.now(UTC).isoformat(),
         **({"model": model} if model else {}),
     }
     try:

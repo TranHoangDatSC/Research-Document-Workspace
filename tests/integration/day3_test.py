@@ -2,14 +2,16 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import subprocess
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 from uuid import uuid4
+
 from _auth_helper import build_cookie_opener, login
+
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / 'artifacts' / 'day-03'
 STATE = OUTPUT / 'state.json'

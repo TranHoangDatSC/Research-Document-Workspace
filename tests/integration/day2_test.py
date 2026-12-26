@@ -6,11 +6,11 @@ failure: run while MongoDB is stopped; recovery: run after MongoDB restarts.
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import subprocess
 import sys
 import urllib.error
 import urllib.request
+from pathlib import Path
 from uuid import uuid4
 
 from _auth_helper import build_cookie_opener, login

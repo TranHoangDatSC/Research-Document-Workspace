@@ -6,7 +6,7 @@ import hashlib
 import os
 import re
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import MagicMock, patch
 from uuid import UUID
 
@@ -332,7 +332,7 @@ class PasswordResetTests(AccountTestCase):
         self.request_reset()
         token = self.emailed_link()[1].split("token=")[1]
         for row in self.backend.tokens.values():
-            row["expires_at"] = datetime.now(timezone.utc) - timedelta(seconds=1)
+            row["expires_at"] = datetime.now(UTC) - timedelta(seconds=1)
         self.assertIn("Liên kết không hợp lệ", self.visitor.get("/reset-password", params={"token": token}).text)
         response = self.visitor.post("/reset-password", data={"token": token, "password": "new-password-1", "password_confirm": "new-password-1"})
         self.assertEqual(response.status_code, 400)

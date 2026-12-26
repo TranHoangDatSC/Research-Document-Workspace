@@ -8,7 +8,7 @@ import os
 import re
 import secrets
 import threading
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import psycopg
 from fastapi import HTTPException
@@ -223,7 +223,7 @@ def _token_hash(token):
 
 def _new_token(user_id, purpose, lifetime):
     token = secrets.token_urlsafe(32)
-    repository.create_token(user_id, _token_hash(token), datetime.now(timezone.utc) + lifetime, purpose)
+    repository.create_token(user_id, _token_hash(token), datetime.now(UTC) + lifetime, purpose)
     return token
 
 

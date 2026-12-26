@@ -12,12 +12,11 @@ from openpyxl import Workbook
 from pptx import Presentation
 from pptx.util import Inches
 from pypdf import PdfWriter
-
 from support import FakeBackend
 
 from app import llm
-from app.services import documents as documents_service
 from app.extractors import MAX_EXTRACTED_CHARACTERS, MAX_INPUT_BYTES, ExtractionError, extract_text
+from app.services import documents as documents_service
 
 
 def build_pdf(text="Hello PDF extraction"):
@@ -284,7 +283,7 @@ class ExtractDocumentTests(unittest.TestCase):
 
     def test_txt_pdf_docx_text_saved_to_metadata(self):
         for name, content, text, method in (
-            ("a.txt", "Xin chào Cloud Docker".encode("utf-8"), "Xin chào Cloud Docker", "plain_text"),
+            ("a.txt", "Xin chào Cloud Docker".encode(), "Xin chào Cloud Docker", "plain_text"),
             ("b.pdf", build_pdf("From a PDF"), "From a PDF", "pdf_text"),
             ("c.docx", build_docx(["From a DOCX"]), "From a DOCX", "docx_text"),
         ):

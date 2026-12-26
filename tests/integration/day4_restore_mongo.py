@@ -3,10 +3,9 @@
 import hashlib
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from day4_restore_postgres import ROOT, BACKUP, PROJECT, COMPOSE, run
-
+from day4_restore_postgres import BACKUP, COMPOSE, PROJECT, ROOT, run
 
 DATABASE = "research_document_workspace"
 
@@ -35,7 +34,7 @@ print(JSON.stringify(EXPRESSION));
 def main():
     stage = "archive-check"
     evidence = {
-        "started_at": datetime.now(timezone.utc).isoformat(),
+        "started_at": datetime.now(UTC).isoformat(),
         "project": PROJECT,
         "database": DATABASE,
         "status": "INCOMPLETE",
@@ -43,7 +42,7 @@ def main():
 
     output = ROOT / "artifacts/day-04"
     output.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
     evidence_path = output / f"restore-mongo-{stamp}.json"
 
     try:
@@ -169,7 +168,7 @@ def main():
         return 1
 
     finally:
-        evidence["finished_at"] = datetime.now(timezone.utc).isoformat()
+        evidence["finished_at"] = datetime.now(UTC).isoformat()
         evidence_path.write_text(
             json.dumps(evidence, indent=2, ensure_ascii=False),
             encoding="utf-8",

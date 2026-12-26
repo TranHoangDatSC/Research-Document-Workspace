@@ -19,12 +19,12 @@ Side effect: the admin account is logged out on every device.
 Output: artifacts/redis/redis-result.txt
 """
 import json
-from pathlib import Path
 import subprocess
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 from _auth_helper import build_cookie_opener, login
 

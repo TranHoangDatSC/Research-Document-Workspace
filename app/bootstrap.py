@@ -8,7 +8,7 @@ import time
 from uuid import uuid4
 
 from app import auth
-from app.storage import postgres_connection, mongo_client, minio_client, redis_client
+from app.storage import minio_client, mongo_client, postgres_connection, redis_client
 
 
 def bucket_name():

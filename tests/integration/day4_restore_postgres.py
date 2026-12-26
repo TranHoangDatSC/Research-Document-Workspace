@@ -2,11 +2,10 @@
 
 import hashlib
 import json
-from pathlib import Path
 import subprocess
 import sys
-from datetime import datetime, timezone
-
+from datetime import UTC, datetime
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKUP = ROOT / "artifacts/backups/20260926T125605Z-a1bf6680"
@@ -25,8 +24,7 @@ def run(args, *, stdin=None, timeout=120):
         args,
         cwd=ROOT,
         stdin=stdin,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         timeout=timeout,
         check=False,
     )
@@ -54,7 +52,7 @@ def sql(statement):
 def main():
     stage = "archive-check"
     evidence = {
-        "started_at": datetime.now(timezone.utc).isoformat(),
+        "started_at": datetime.now(UTC).isoformat(),
         "project": PROJECT,
         "database": DATABASE,
         "status": "INCOMPLETE",
@@ -62,7 +60,7 @@ def main():
 
     output = ROOT / "artifacts/day-04"
     output.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
     evidence_path = output / f"restore-postgres-{stamp}.json"
 
     try:
@@ -191,7 +189,7 @@ def main():
         return 1
 
     finally:
-        evidence["finished_at"] = datetime.now(timezone.utc).isoformat()
+        evidence["finished_at"] = datetime.now(UTC).isoformat()
         evidence_path.write_text(
             json.dumps(evidence, indent=2, ensure_ascii=False),
             encoding="utf-8",

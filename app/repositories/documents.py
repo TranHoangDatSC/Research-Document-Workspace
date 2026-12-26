@@ -5,7 +5,7 @@ import os
 from psycopg.rows import dict_row
 
 from app.repositories import escape_like
-from app.storage import postgres_connection, mongo_client
+from app.storage import mongo_client, postgres_connection
 
 FIELDS = "id, project_id, original_name, object_name, content_type, size_bytes, status, created_at"
 

@@ -10,7 +10,7 @@ Failure injection: add a name to `backend.fail` ("mongo", "minio",
 """
 import io
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from itertools import count
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -32,7 +32,7 @@ from app.repositories import users as users_repo
 from app.services import auth as auth_service
 from app.services import documents as documents_service
 
-_BASE_TIME = datetime(2026, 1, 1, tzinfo=timezone.utc)
+_BASE_TIME = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 class UniqueViolation(psycopg.errors.UniqueViolation):
@@ -391,7 +391,7 @@ class FakeBackend:
 
     def _claim(self, token_hash, purpose):
         token = self.tokens.get(token_hash)
-        if not token or token["purpose"] != purpose or token["used_at"] or token["expires_at"] <= datetime.now(timezone.utc):
+        if not token or token["purpose"] != purpose or token["used_at"] or token["expires_at"] <= datetime.now(UTC):
             return None
         user = self._user(token["user_id"])
         return user if user and user["is_active"] else None
@@ -399,7 +399,7 @@ class FakeBackend:
     def _burn(self, user_id, purpose):
         for token in self.tokens.values():
             if token["user_id"] == user_id and token["purpose"] == purpose and not token["used_at"]:
-                token["used_at"] = datetime.now(timezone.utc)
+                token["used_at"] = datetime.now(UTC)
 
     def token_user(self, token_hash, purpose):
         user = self._claim(token_hash, purpose)
