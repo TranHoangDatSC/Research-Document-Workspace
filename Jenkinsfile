@@ -45,7 +45,7 @@ pipeline {
                         set -e
                         cp "$ENV_FILE" .env
                         docker tag "${IMAGE_NAME}:${IMAGE_TAG}" research-doc-workspace:dev
-                        docker compose --project-name research-document-workspace up -d --no-build --wait --wait-timeout 180 web worker
+                        docker compose --project-name research-document-workspace up -d --no-build --force-recreate --wait --wait-timeout 180 web worker
                     '''
                 }
             }
