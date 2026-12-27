@@ -37,6 +37,17 @@ pipeline {
                 sh 'docker build -t "${IMAGE_NAME}:${IMAGE_TAG}" .'
             }
         }
+
+        stage('Local Deploy') {
+            steps {
+                sh '''
+                    set -e
+                    docker tag "${IMAGE_NAME}:${IMAGE_TAG}" research-doc-workspace:dev
+                    docker compose -p research-document-workspace up -d --no-build --wait --wait-timeout 180 web worker
+                    curl -fsS http://127.0.0.1:8001/health/ready
+                '''
+            }
+        }
     }
 
     post {
