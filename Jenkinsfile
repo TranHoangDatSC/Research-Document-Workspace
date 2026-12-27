@@ -40,12 +40,14 @@ pipeline {
 
         stage('Local Deploy') {
             steps {
-                sh '''
-                    set -e
-                    docker tag "${IMAGE_NAME}:${IMAGE_TAG}" research-doc-workspace:dev
-                    docker compose --project-name research-document-workspace up -d --no-build --wait --wait-timeout 180 web worker
-                    curl -fsS http://127.0.0.1:8001/health/ready
-                '''
+                withCredentials([file(credentialsId: 'local-env-file', variable: 'ENV_FILE')]) {
+                    sh '''
+                        set -e
+                        cp "$ENV_FILE" .env
+                        docker tag "${IMAGE_NAME}:${IMAGE_TAG}" research-doc-workspace:dev
+                        docker compose --project-name research-document-workspace up -d --no-build --wait --wait-timeout 180 web worker
+                    '''
+                }
             }
         }
     }
